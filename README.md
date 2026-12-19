@@ -10,7 +10,7 @@
 
 Всё работает на событиях: ядро OpenCart и шаблоны темы не меняются. Валидацию отзыва (токен, товар, покупка, CAPTCHA, длина текста, оценка) по-прежнему выполняет штатный контроллер `product/review`. Скрипты витрины без jQuery, стили и разметка — собственные (классы `ocn-feedback-*` поверх Bootstrap 5).
 
-Модуль работает со штатной темой OpenCart (Bootstrap 5) и с темой AI Simple. Тема AI Simple и другие пакеты OCN не нужны. Номер версии и совместимость — по [правилам OCN](../VERSIONING.md).
+Модуль работает со штатной темой OpenCart (Bootstrap 5) и с темой AI Simple. Тема AI Simple и другие пакеты OCN не нужны. Номер версии и совместимость — по [правилам OCN](https://github.com/ruOpenCart/opencart/blob/4.x.x.x-ru/ocn/VERSIONING.md).
 
 ## Требования
 
@@ -113,7 +113,7 @@
 
 ## Разработка
 
-Каталог `ocn_feedback.ocmod` — содержимое установочного архива. Общий код [ocn-kit](../kit/README.md) встроен в пакет (`system/library/kit`, `*/kit/*`) и не правится вручную.
+Каталог `ocn_feedback.ocmod` — содержимое установочного архива. Общий код [ocn-kit](https://github.com/ruOpenCart/ocn-kit) встроен в пакет (`system/library/kit`, `*/kit/*`) и не правится вручную.
 
 ```text
 php ocn/kit/embed.php ocn/feedback/ocn_feedback.ocmod --check
