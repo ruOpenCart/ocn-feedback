@@ -151,11 +151,11 @@ final class ReviewChanges {
 		}
 	}
 
-	public function moderate(int $id, bool $approve): bool {
+	public function moderate(int $id, bool $approve, bool $acknowledged = false): bool {
 		$this->db->query('START TRANSACTION');
 		try {
 			$change = $this->db->query("SELECT * FROM " . self::TABLE . " WHERE id=$id AND approved=0 FOR UPDATE")->row;
-			if (!$change) throw new \DomainException();
+			if (!$change || ((!$approve || !$change['is_new']) && !$acknowledged)) throw new \DomainException();
 			$review = (int)$change['review_id'];
 			$product = (int)$change['product_id'];
 			$row = $this->db->query("SELECT * FROM " . self::REVIEWS . " WHERE review_id=$review AND product_id=$product

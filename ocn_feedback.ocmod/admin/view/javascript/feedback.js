@@ -6,6 +6,7 @@
   const form = editor.querySelector('#form-feedback')
   const status = editor.querySelector('#input-status')
   const text = form.dataset
+  const acknowledge = loss => loss && window.ocnRiskText && window.confirm(loss + '\n\n' + window.ocnRiskText)
   const tabs = [...form.querySelectorAll('[role="tab"]')]
   const message = editor.querySelector('[data-message]')
   const dirtyLabel = editor.querySelector('[data-unsaved]')
@@ -91,14 +92,19 @@
     if (!button || saving) return
     const row = button.closest('[data-review-change]')
     const action = button.dataset.reviewAction
-    if (row.inert || (action === 'reject' && !confirm(panel.dataset.confirmReject))) return
+    if (row.inert) return
+    const body = new URLSearchParams({ change_id: row.dataset.reviewChange, action })
+    if (action === 'reject' || row.querySelector('[data-review-before]')) {
+      if (!acknowledge(action === 'reject' ? panel.dataset.confirmReject : panel.dataset.confirmEdit)) return
+      body.set('ocn_risk_ack', '1')
+    }
     const result = panel.querySelector('[data-review-result]')
     row.inert = true
     result.hidden = true
     try {
       const response = await fetch(panel.dataset.reviewUrl, {
         method: 'POST',
-        body: new URLSearchParams({ change_id: row.dataset.reviewChange, action })
+        body
       })
       if (!response.ok) throw new Error()
       const json = await response.json()
@@ -170,6 +176,11 @@
     if (saving) return
     message.hidden = true
     const data = new FormData(form)
+    const purge = editor.querySelector('#input-purge')
+    if (purge.checked) {
+      if (!acknowledge(purge.dataset.confirmPurge)) return
+      data.set('ocn_risk_ack', '1')
+    }
     if (event.submitter?.name === 'close') data.set('close', '1')
     saving = true
     form.inert = true

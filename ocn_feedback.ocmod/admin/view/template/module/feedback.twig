@@ -42,7 +42,7 @@
           <p class="form-text mb-0">{{ help_reviews }}</p>
           <div class="form-check form-switch">
             <input form="form-feedback" type="hidden" name="module_feedback_purge" value="0"/>
-            <input form="form-feedback" type="checkbox" class="form-check-input" name="module_feedback_purge" id="input-purge" value="1" role="switch"{% if module_feedback_purge %} checked{% endif %}/>
+            <input form="form-feedback" type="checkbox" class="form-check-input" name="module_feedback_purge" id="input-purge" value="1" data-confirm-purge="{{ confirm_purge|e }}" role="switch"{% if module_feedback_purge %} checked{% endif %}/>
             <label class="form-check-label" for="input-purge">{{ entry_purge }}</label>
             <div class="form-text">{{ help_purge }}</div>
           </div>
@@ -53,7 +53,7 @@
         </section>
         {% if can_review %}
           <section role="tabpanel" id="feedback-reviews" aria-labelledby="feedback-tab-reviews" hidden
-                   data-review-url="{{ review_moderate }}" data-confirm-reject="{{ confirm_review_reject|e }}">
+                   data-review-url="{{ review_moderate }}" data-confirm-reject="{{ confirm_review_reject|e }}" data-confirm-edit="{{ confirm_review_edit|e }}">
             <p class="form-text mb-0">{{ help_review_queue }}</p>
             <div class="alert mb-0" role="status" data-review-result hidden></div>
             {% for change in reviews %}

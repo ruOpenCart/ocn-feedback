@@ -17,7 +17,8 @@ class Feedback extends \Opencart\System\Engine\Controller {
 	private const ROUTE = 'extension/ocn_feedback/module/feedback';
 	private const LIMIT = 15;
 	// "Delete the data of customers on uninstall".
-	private const PURGE = 'ocn_feedback_purge';
+	// Legacy purge flags predate explicit consent. Keep customer data until an administrator opts in again.
+	private const PURGE = 'ocn_feedback_purge_on_uninstall';
 	// AI Simple 4.1.6.0 kept the history of this module under "feedback:0"; the package adopts those rows.
 	private const HISTORY_KIND = 'feedback';
 	private const HISTORY_SOURCE = ['type' => 'setting', 'group' => 'module_feedback', 'stores' => false];
@@ -186,7 +187,7 @@ class Feedback extends \Opencart\System\Engine\Controller {
 		} else {
 			$changes = new ReviewChanges($this->db);
 
-			if ($changes->moderate($id, $action === 'approve')) {
+			if ($changes->moderate($id, $action === 'approve', ($post['ocn_risk_ack'] ?? '') === '1')) {
 				$this->cache->delete('product');
 				$json = ['success' => $this->language->get('text_review_' . $action)];
 			} else {
@@ -219,6 +220,12 @@ class Feedback extends \Opencart\System\Engine\Controller {
 
 	public function save(): void {
 		if (!$this->canModify()) {
+			return;
+		}
+
+		if (!empty($this->request->post['module_feedback_purge']) && ($this->request->post['ocn_risk_ack'] ?? '') !== '1') {
+			$this->response->setOutput(json_encode(['error' => $this->language->get('confirm_purge')]));
+
 			return;
 		}
 
